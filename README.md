@@ -20,6 +20,15 @@ You can then go to [localhost:8000](http://localhost:8000/) to view the app.
 
 *Note: if you get an error, make sure you have a `.env` file, or create one based on `.env.example`.*
 
+### Local HTTPS certificates
+
+`Caddyfile` expects a local certificate pair for `theportfoliostrategist.net`:
+
+- Public certificate: `theportfoliostrategist.net.pem` (safe to keep in the repo)
+- Private key: `theportfoliostrategist.net-key.pem` (local only; gitignored)
+
+Generate a development pair with [mkcert](https://github.com/FiloSottile/mkcert) if the key file is missing.
+
 ### Using the Makefile
 
 You can run `make` to see other helper functions, and you can view the source

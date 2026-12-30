@@ -1,4 +1,7 @@
+# Local HTTPS for development.
+# The public certificate `theportfoliostrategist.net.pem` may be committed.
+# Keep the matching private key on disk only; it is gitignored as `*-key.pem`.
 theportfoliostrategist.net:8000 {
-    tls /Users/chrisdixon/Projects/portfolio_strategist/theportfoliostrategist.net.pem /Users/chrisdixon/Projects/portfolio_strategist/theportfoliostrategist.net-key.pem
+    tls ./theportfoliostrategist.net.pem ./theportfoliostrategist.net-key.pem
     reverse_proxy localhost:8000
 }

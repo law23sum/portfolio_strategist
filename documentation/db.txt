@@ -7,7 +7,7 @@ python manage.py sqlmigrate [app_name] 0001                 table names automati
 
 UPDATE socialaccount_socialapp
 SET
-    client_id = '421985905615-hpacm2bod192iich55navbghf0v6psr7.apps.googleusercontent.com',
-    secret = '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',
+    client_id = '<GOOGLE_CLIENT_ID>',
+    secret = '<GOOGLE_SECRET_ID>',
     settings = '{"project_id": "codenest-407821", "auth_uri": "https://accounts.google.com/o/oauth2/auth", "token_uri": "https://oauth2.googleapis.com/token", "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs", "redirect_uris": ["http://permitfinderfl.com/accounts/google/login/callback/"]}'
 WHERE id = 1;
