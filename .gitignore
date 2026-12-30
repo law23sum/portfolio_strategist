@@ -121,12 +121,26 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
+.env.bak
+.env.bak2
 .venv
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Private keys and local TLS material (public certs such as *.pem may be committed)
+*-key.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+documentation/password
 
 # Spyder project settings
 .spyderproject

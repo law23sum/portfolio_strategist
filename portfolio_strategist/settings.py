@@ -385,7 +385,7 @@ EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 
 # Most production backends will require further customization. The below example uses Mailgun.
 ANYMAIL = {
-      "BREVO_API_KEY": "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",
+      "BREVO_API_KEY": env("BREVO_API_KEY", default=""),
       # "BREVO_SEND_DEFAULTS"
 #     "MAILGUN_API_KEY": env("MAILGUN_API_KEY", default=None),
 #     "MAILGUN_SENDER_DOMAIN": env("MAILGUN_SENDER_DOMAIN", default=None),
