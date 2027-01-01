@@ -16,7 +16,8 @@ from apps.utils.billing import get_stripe_module
 from ..decorators import active_subscription_required, redirect_subscription_errors
 from ..forms import UsageRecordForm
 from ..helpers import get_subscription_urls, subscription_is_active, subscription_is_trialing
-from ..models import SubscriptionModelBase
+from ..models import PaymentRecord, SubscriptionModelBase
+from ..pricing import get_one_time_prices, get_subscription_prices
 from ..wrappers import InvoiceFacade, SubscriptionWrapper
 
 log = logging.getLogger("portfolio_strategist.subscription")
@@ -95,6 +96,7 @@ def _view_subscription(request, subscription_holder: SubscriptionModelBase):
             "subscription": wrapped_subscription,
             "next_invoice": InvoiceFacade(next_invoice) if next_invoice else None,
             "subscription_urls": get_subscription_urls(subscription_holder),
+            "payment_records": PaymentRecord.objects.filter(user=request.user)[:10],
         },
     )
 
@@ -108,6 +110,8 @@ def _upgrade_subscription(request, subscription_holder: SubscriptionModelBase):
             "stripe_public_key": djstripe_settings.STRIPE_PUBLIC_KEY,
             "stripe_pricing_table_id": settings.STRIPE_PRICING_TABLE_ID,
             "client_reference_id": subscription_holder.id,
+            "subscription_prices": get_subscription_prices(),
+            "one_time_prices": get_one_time_prices(),
         },
     )
 

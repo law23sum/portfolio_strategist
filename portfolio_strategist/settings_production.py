@@ -27,6 +27,9 @@ CSRF_COOKIE_SECURE = True
 
 USE_HTTPS_IN_ABSOLUTE_URLS = True
 
+# Production charges live Stripe keys unless STRIPE_LIVE_MODE is explicitly overridden.
+STRIPE_LIVE_MODE = env.bool("STRIPE_LIVE_MODE", True)
+
 # If you don't want to use environment variables to set production hosts you can add them here
 # ALLOWED_HOSTS = ["example.com"]
 

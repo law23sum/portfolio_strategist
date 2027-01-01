@@ -13,6 +13,8 @@ urlpatterns = [
     path("metered-billing-demo/", views.metered_billing_demo, name="metered_billing_demo"),
     # stripe checkout views
     path("checkout-canceled/", views.checkout_canceled, name="checkout_canceled"),
+    path("checkout/start/", views.start_checkout, name="start_checkout"),
+    path("stripe/webhook/", views.stripe_webhook, name="stripe_webhook"),
     # stripe integration views that return redirects to Stripe
     # these are the defaults
     path("stripe/portal/", views.create_portal_session, name="create_stripe_portal_session"),

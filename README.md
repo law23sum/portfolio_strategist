@@ -145,6 +145,10 @@ uv run manage.py makemessages -d djangojs --all --ignore node_modules --ignore .
 uv run manage.py compilemessages --ignore .venv
 ```
 
+## Payments
+
+Stripe Checkout, Billing, and the Customer Portal are documented in [docs/payments.md](docs/payments.md). Set `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, and the `STRIPE_PRICE_*` catalog variables before accepting payments.
+
 ## Google Authentication Setup
 
 To setup Google Authentication, follow the [instructions here](https://docs.allauth.org/en/latest/socialaccount/providers/google.html).

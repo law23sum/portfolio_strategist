@@ -19,5 +19,13 @@
     <button type="submit" class="pg-button-secondary">Manage billing</button>
   </form>
   {% endif %}
+  {% if payment_records %}
+    <h3 class="pg-subtitle mt-4">Recent payments</h3>
+    <ul>
+      {% for payment in payment_records %}
+        <li>{{ payment.created_at }} — {{ payment.get_kind_display }} — {{ payment.get_status_display }}{% if payment.plan_key %} ({{ payment.plan_key }}){% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
 </section>
 {% endblock %}

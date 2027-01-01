@@ -16,7 +16,7 @@ from pathlib import Path
 import environ
 from django.utils.translation import gettext_lazy
 
-TESSERACT_CMD = '/opt/homebrew/bin/tesseract'
+TESSERACT_CMD = "/opt/homebrew/bin/tesseract"
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -35,10 +35,7 @@ DEBUG = env.bool("DEBUG", default=True)
 ENABLE_DEBUG_TOOLBAR = env.bool("ENABLE_DEBUG_TOOLBAR", default=False) and "test" not in sys.argv
 
 # Note: It is not recommended to set ALLOWED_HOSTS to "*" in production
-ALLOWED_HOSTS = env.list(
-    "ALLOWED_HOSTS",
-    default=["localhost", "127.0.0.1", "theportfoliostrategist.net", "*"]
-)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "theportfoliostrategist.net", "*"])
 
 
 # Application definition
@@ -385,10 +382,10 @@ EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 
 # Most production backends will require further customization. The below example uses Mailgun.
 ANYMAIL = {
-      "BREVO_API_KEY": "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",
-      # "BREVO_SEND_DEFAULTS"
-#     "MAILGUN_API_KEY": env("MAILGUN_API_KEY", default=None),
-#     "MAILGUN_SENDER_DOMAIN": env("MAILGUN_SENDER_DOMAIN", default=None),
+    "BREVO_API_KEY": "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",
+    # "BREVO_SEND_DEFAULTS"
+    #     "MAILGUN_API_KEY": env("MAILGUN_API_KEY", default=None),
+    #     "MAILGUN_SENDER_DOMAIN": env("MAILGUN_SENDER_DOMAIN", default=None),
 }
 
 # use in production
@@ -412,7 +409,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
-        'rest_framework.authentication.TokenAuthentication',
+        "rest_framework.authentication.TokenAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ("apps.api.permissions.IsAuthenticatedOrHasUserAPIKey",),
@@ -437,9 +434,9 @@ REST_AUTH = {
     "USER_DETAILS_SERIALIZER": "apps.users.serializers.CustomUserSerializer",
 }
 
-CORS_ALLOWED_ORIGINS = "http://localhost:19006",  # Your React Native dev server
-"http://10.37.129.2:19006",  # Your mobile IP
-env.list("CORS_ALLOWED_ORIGINS", default = ["http://localhost:5173"])
+CORS_ALLOWED_ORIGINS = ("http://localhost:19006",)  # Your React Native dev server
+("http://10.37.129.2:19006",)  # Your mobile IP
+env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:5173"])
 
 
 SPECTACULAR_SETTINGS = {
@@ -524,10 +521,56 @@ STRIPE_TEST_SECRET_KEY = env("STRIPE_TEST_SECRET_KEY", default="sk_test_***")
 STRIPE_LIVE_MODE = env.bool("STRIPE_LIVE_MODE", False)
 STRIPE_PRICING_TABLE_ID = env("STRIPE_PRICING_TABLE_ID", default="")
 
+# Canonical secret names. These override the dj-stripe live/test keys when set.
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+
+if STRIPE_SECRET_KEY:
+    if STRIPE_LIVE_MODE or STRIPE_SECRET_KEY.startswith("sk_live"):
+        STRIPE_LIVE_SECRET_KEY = STRIPE_SECRET_KEY
+        STRIPE_LIVE_MODE = True
+    else:
+        STRIPE_TEST_SECRET_KEY = STRIPE_SECRET_KEY
+
+if STRIPE_PUBLISHABLE_KEY:
+    if STRIPE_LIVE_MODE or STRIPE_PUBLISHABLE_KEY.startswith("pk_live"):
+        STRIPE_LIVE_PUBLIC_KEY = STRIPE_PUBLISHABLE_KEY
+    else:
+        STRIPE_TEST_PUBLIC_KEY = STRIPE_PUBLISHABLE_KEY
+
+# dj-stripe uses settings.STRIPE_SECRET_KEY whenever that attribute exists.
+# Keep it populated from the active live/test key so existing deployments
+# that only set STRIPE_TEST_SECRET_KEY or STRIPE_LIVE_SECRET_KEY still work.
+if not STRIPE_SECRET_KEY:
+    STRIPE_SECRET_KEY = STRIPE_LIVE_SECRET_KEY if STRIPE_LIVE_MODE else STRIPE_TEST_SECRET_KEY
+if not STRIPE_PUBLISHABLE_KEY:
+    STRIPE_PUBLISHABLE_KEY = STRIPE_LIVE_PUBLIC_KEY if STRIPE_LIVE_MODE else STRIPE_TEST_PUBLIC_KEY
+STRIPE_PUBLIC_KEY = STRIPE_PUBLISHABLE_KEY
+
+# Configurable Stripe Price IDs. Amounts live on the Stripe Price objects.
+STRIPE_PRICE_BUDGETING_MONTHLY = env("STRIPE_PRICE_BUDGETING_MONTHLY", default="")
+STRIPE_PRICE_BUDGETING_BIANNUAL = env("STRIPE_PRICE_BUDGETING_BIANNUAL", default="")
+STRIPE_PRICE_BUDGETING_ANNUAL = env("STRIPE_PRICE_BUDGETING_ANNUAL", default="")
+STRIPE_PRICE_DEBT_MONTHLY = env("STRIPE_PRICE_DEBT_MONTHLY", default="")
+STRIPE_PRICE_DEBT_BIANNUAL = env("STRIPE_PRICE_DEBT_BIANNUAL", default="")
+STRIPE_PRICE_DEBT_ANNUAL = env("STRIPE_PRICE_DEBT_ANNUAL", default="")
+STRIPE_PRICE_RETIREMENT_MONTHLY = env("STRIPE_PRICE_RETIREMENT_MONTHLY", default="")
+STRIPE_PRICE_RETIREMENT_BIANNUAL = env("STRIPE_PRICE_RETIREMENT_BIANNUAL", default="")
+STRIPE_PRICE_RETIREMENT_ANNUAL = env("STRIPE_PRICE_RETIREMENT_ANNUAL", default="")
+STRIPE_PRICE_AI_INSIGHTS = env("STRIPE_PRICE_AI_INSIGHTS", default="")
+
+# Enable only after Stripe Tax is registered for the jurisdictions you sell in.
+STRIPE_AUTOMATIC_TAX = env.bool("STRIPE_AUTOMATIC_TAX", False)
+
 # djstripe settings
 # Get it from the section in the Stripe dashboard where you added the webhook endpoint
 # or from the stripe CLI when testing
 DJSTRIPE_WEBHOOK_SECRET = env("DJSTRIPE_WEBHOOK_SECRET", default="whsec_***")
+if STRIPE_WEBHOOK_SECRET:
+    DJSTRIPE_WEBHOOK_SECRET = STRIPE_WEBHOOK_SECRET
+else:
+    STRIPE_WEBHOOK_SECRET = DJSTRIPE_WEBHOOK_SECRET
 
 DJSTRIPE_FOREIGN_KEY_TO_FIELD = "id"  # change to "djstripe_id" if not a new installation
 

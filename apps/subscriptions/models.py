@@ -1,5 +1,6 @@
 from typing import Optional
 
+from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -81,3 +82,55 @@ class SubscriptionModelBase(models.Model):
     def get_quantity(self) -> int:
         # if you use "per-seat" billing, override this accordingly
         return 1
+
+
+class ProcessedWebhookEvent(models.Model):
+    """Durable record of Stripe webhook events that have already been handled."""
+
+    event_id = models.CharField(max_length=255, unique=True)
+    event_type = models.CharField(max_length=255)
+    processed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-processed_at"]
+
+    def __str__(self):
+        return f"{self.event_type} ({self.event_id})"
+
+
+class PaymentRecord(models.Model):
+    """App-owned record of a completed Stripe payment or subscription checkout."""
+
+    class PaymentKind(models.TextChoices):
+        SUBSCRIPTION = "subscription", _("Subscription")
+        ONE_TIME = "one_time", _("One-time")
+
+    class PaymentStatus(models.TextChoices):
+        PAID = "paid", _("Paid")
+        FAILED = "failed", _("Failed")
+        REFUNDED = "refunded", _("Refunded")
+        DISPUTED = "disputed", _("Disputed")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="payment_records",
+    )
+    stripe_checkout_session_id = models.CharField(max_length=255, unique=True)
+    stripe_payment_intent_id = models.CharField(max_length=255, blank=True, default="")
+    stripe_subscription_id = models.CharField(max_length=255, blank=True, default="")
+    stripe_customer_id = models.CharField(max_length=255, blank=True, default="")
+    stripe_price_id = models.CharField(max_length=255, blank=True, default="")
+    plan_key = models.CharField(max_length=64, blank=True, default="")
+    kind = models.CharField(max_length=32, choices=PaymentKind.choices)
+    status = models.CharField(max_length=32, choices=PaymentStatus.choices, default=PaymentStatus.PAID)
+    amount_total = models.IntegerField(null=True, blank=True, help_text=_("Amount in the smallest currency unit."))
+    currency = models.CharField(max_length=8, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.kind} {self.stripe_checkout_session_id} ({self.status})"
