@@ -1,0 +1,11 @@
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'subscriptions:start_checkout' %}">
+    {% csrf_token %}
+    <input type="hidden" name="plan_key" value="{{ plan_key }}">
+    <button type="submit" class="button {{ button_class }}">{{ label }}</button>
+  </form>
+{% else %}
+  <a class="button {{ button_class }}" href="{% url 'account_login' %}?next={% url 'web:pricing_page' %}">
+    {{ label }}
+  </a>
+{% endif %}
